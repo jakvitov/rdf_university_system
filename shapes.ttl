@@ -1,0 +1,157 @@
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf:   <http://xmlns.com/foaf/0.1/> .
+@prefix aiiso:  <http://purl.org/vocab/aiiso/schema#> .
+@prefix voc:    <http://vse.cz/fis/4IZ441/university-system/vocabulary//> .
+@prefix shp:    <http://vse.cz/fis/4IZ441/university-system/shapes/> .
+
+
+shp:PersonShape a sh:NodeShape ;
+    sh:targetClass foaf:Person ;
+    sh:property [
+        sh:path foaf:name ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Every person must have a name, and it must be an xsd:string literal." ;
+    ] .
+
+shp:UniversityMemberShape a sh:NodeShape ;
+    sh:targetClass voc:UniversityMember ;
+    sh:property [
+        sh:path voc:holdsDegree ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:in ( "None" "Bachelors" "Masters" "PhD" ) ;
+        sh:message "holdsDegree must be one of: None, Bachelors, Masters, PhD (at most one value)." ;
+    ] ;
+    sh:property [
+        sh:path [ sh:alternativePath ( voc:isMemberOf [ sh:inversePath voc:hasMember ] ) ] ;
+        sh:minCount 1 ;
+        sh:class voc:University ;
+        sh:message "Every university member must be a member of a university." ;
+    ] .
+
+shp:StudentShape a sh:NodeShape ;
+    sh:targetClass voc:Student ;
+    sh:property [
+        sh:path [ sh:alternativePath ( voc:studies [ sh:inversePath voc:hasStudent ] ) ] ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class voc:University ;
+        sh:message "Every student must study at exactly one university." ;
+    ] .
+
+shp:EmployeeShape a sh:NodeShape ;
+    sh:targetClass voc:Employee ;
+    sh:property [
+        sh:path [ sh:alternativePath ( voc:isEmployeeOf [ sh:inversePath voc:employs ] ) ] ;
+        sh:minCount 1 ;
+        sh:class voc:University ;
+        sh:message "Every employee must be employed by a university." ;
+    ] .
+
+shp:TeacherShape a sh:NodeShape ;
+    sh:targetClass voc:Teacher ;
+    sh:property [
+        sh:path [ sh:alternativePath ( voc:registeredUnder [ sh:inversePath voc:hasTeacher ] ) ] ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class aiiso:Department ;
+        sh:message "A teacher must be registered under exactly one department." ;
+    ] .
+
+shp:CourseEvaluationShape a sh:NodeShape ;
+    sh:targetClass voc:CourseEvaluation ;
+    sh:property [
+        sh:path voc:value ;
+        sh:minCount 0 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:in ( 1 2 3 4 ) ;
+        sh:message "An evaluation value must be a single integer from 1 to 4 (or missing)." ;
+    ] ;
+    sh:property [
+        sh:path [ sh:alternativePath ( voc:issuedForCourse [ sh:inversePath voc:registeredEvaluation ] ) ] ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class aiiso:Course ;
+        sh:message "An evaluation must be issued for exactly one course." ;
+    ] ;
+    sh:property [
+        sh:path [ sh:alternativePath ( voc:wasGivenTo [ sh:inversePath voc:receivedEvaluation ] ) ] ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class voc:Student ;
+        sh:message "An evaluation must be given to exactly one student." ;
+    ] ;
+    sh:property [
+        sh:path [ sh:alternativePath ( voc:wasIssuedBy [ sh:inversePath voc:issuedEvaluation ] ) ] ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class voc:Teacher ;
+        sh:message "An evaluation must be issued by exactly one teacher." ;
+    ] .
+
+shp:CourseShape a sh:NodeShape ;
+    sh:targetClass aiiso:Course ;
+    sh:property [
+        sh:path [ sh:alternativePath ( voc:takesPlaceIn [ sh:inversePath voc:hostsCourse ] ) ] ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class voc:Classroom ;
+        sh:message "A course must take place in exactly one classroom." ;
+    ] ;
+    sh:property [
+        sh:path [ sh:alternativePath ( voc:isTaughtFor [ sh:inversePath voc:containsCourse ] ) ] ;
+        sh:minCount 1 ;
+        sh:class aiiso:Programme ;
+        sh:message "Every course must be taught for at least one programme." ;
+    ] ;
+    sh:property [
+        sh:path [ sh:alternativePath ( voc:isTaughtBy [ sh:inversePath voc:teaches ] ) ] ;
+        sh:minCount 1 ;
+        sh:class voc:Teacher ;
+        sh:message "Every course must be taught by at least one teacher." ;
+    ] ;
+    sh:not [ sh:class voc:CourseEvaluation ] ;
+    sh:message "A course cannot also be a course evaluation." .
+
+shp:ClassroomShape a sh:NodeShape ;
+    sh:targetClass voc:Classroom ;
+    sh:not [ sh:class voc:UniversityMember ] ;
+    sh:message "A classroom cannot be a university member." .
+
+shp:ProgrammeShape a sh:NodeShape ;
+    sh:targetClass aiiso:Programme ;
+    sh:property [
+        sh:path [ sh:alternativePath ( voc:isOfferedBy [ sh:inversePath voc:offersProgramme ] ) ] ;
+        sh:minCount 1 ;
+        sh:class voc:University ;
+        sh:message "Every programme must be offered by at least one university." ;
+    ] .
+
+shp:DepartmentShape a sh:NodeShape ;
+    sh:targetClass aiiso:Department ;
+    sh:property [
+        sh:path [ sh:alternativePath ( voc:isPartOfFaculty [ sh:inversePath voc:containsDepartment ] ) ] ;
+        sh:minCount 1 ;
+        sh:class aiiso:Faculty ;
+        sh:message "Every department must be part of at least one faculty." ;
+    ] .
+
+shp:FacultyShape a sh:NodeShape ;
+    sh:targetClass aiiso:Faculty ;
+    sh:property [
+        sh:path [ sh:alternativePath ( voc:operatedBy [ sh:inversePath voc:operatesFaculty ] ) ] ;
+        sh:minCount 1 ;
+        sh:class voc:University ;
+        sh:message "Every faculty must be operated by at least one university." ;
+    ] .
+
+shp:InstitutionShape a sh:NodeShape ;
+    sh:targetClass aiiso:Institution ;
+    sh:not [ sh:class foaf:Person ] ;
+    sh:message "An institution cannot be a person." .
+
