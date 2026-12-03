@@ -354,7 +354,7 @@ aiiso:School rdf:type owl:Class .
 
 ###  http://vse.cz/fis/4IZ441/university-system/vocabulary//CourseEvaluation
 :CourseEvaluation rdf:type owl:Class ;
-                  rdfs:comment "Feedback provided by a student regarding the quality and content of a specific course."@en ;
+                  rdfs:comment "Student evaluation for a course"@en ;
                   rdfs:label "Course Evaluation"@en .
 
 
